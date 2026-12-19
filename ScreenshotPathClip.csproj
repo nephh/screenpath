@@ -11,6 +11,7 @@
     <Version>1.0.0</Version>
     <Product>Screenshot Path Clip</Product>
     <AssemblyTitle>Screenshot Path Clip</AssemblyTitle>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Description>Copies the file path of Win+Shift+S screenshots instead of the image</Description>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon Condition="Exists('app.ico')">app.ico</ApplicationIcon>
