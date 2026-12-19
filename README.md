@@ -5,7 +5,27 @@ A tiny Windows tray app: when you take a screenshot with **Win+Shift+S** (or Pri
 
 Handy for pasting screenshots into terminals, AI coding tools, chat, docs, or anything that wants a file path.
 
-## Download
+## Install
+
+**Scoop**
+
+```powershell
+scoop bucket add screenshot-path-clip https://github.com/nephh/screenshot-path-clip
+scoop install screenshot-path-clip
+```
+
+Then open **Screenshot Path Clip** from the Start menu.
+
+**winget** (once the package is approved)
+
+```powershell
+winget install nephh.ScreenshotPathClip
+```
+
+Then press Win+R and run `ScreenshotPathClip` (winget installs portable apps without a Start menu entry). Turn on
+*Start with Windows* from the tray menu so you never have to launch it by hand again.
+
+**Direct download**
 
 Grab **ScreenshotPathClip.exe** from the [latest release](https://github.com/nephh/screenshot-path-clip/releases/latest)
 and run it. It's a single ~2 MB file: no installer, no .NET runtime needed. Windows 10/11, x64.
@@ -54,7 +74,8 @@ Needs the .NET 10 SDK and the Visual Studio C++ build tools (for the NativeAOT l
 
 ### Releasing
 
-Push a version tag and GitHub Actions builds the exe and publishes a release:
+Push a version tag (the tag sets the exe's version). GitHub Actions builds the exe, publishes a release, updates
+the Scoop manifest in `bucket/`, and (if the `WINGET_TOKEN` secret is set) submits the new version to winget:
 
 ```powershell
 git tag v1.0.1; git push origin v1.0.1
