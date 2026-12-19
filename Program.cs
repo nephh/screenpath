@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using static ScreenshotPathClip.Native;
+using static ScreenPath.Native;
 
-namespace ScreenshotPathClip;
+namespace ScreenPath;
 
 /// <summary>
 /// Tray app: when a Win+Shift+S snip lands on the clipboard AND a new file appears in the Screenshots
@@ -12,8 +12,8 @@ namespace ScreenshotPathClip;
 /// </summary>
 internal static unsafe class App
 {
-    const string ClassName = "ScreenshotPathClip.Window";
-    const string AppName = "Screenshot Path Clip";
+    const string ClassName = "ScreenPath.Window";
+    const string AppName = "ScreenPath";
     const uint WM_TRAY = WM_APP + 1;
     const uint WM_NEWFILE = WM_APP + 2;
     const uint WM_SETTINGS_CHANGED = WM_APP + 3;
@@ -64,12 +64,16 @@ internal static unsafe class App
             }
         }
 
-        CreateMutexW(0, 0, @"Local\ScreenshotPathClip.SingleInstance");
+        CreateMutexW(0, 0, @"Local\ScreenPath.SingleInstance");
         if (Marshal.GetLastPInvokeError() == ERROR_ALREADY_EXISTS)
         {
             MessageBoxW(0, $"{AppName} is already running.\nLook for its icon in the system tray (bottom right).", AppName, MB_OK | MB_ICONINFORMATION);
             return 0;
         }
+
+        // The app before its rename (v1.0.0, "Screenshot Path Clip") would swap the clipboard too: ask it to exit.
+        nint legacy = FindWindowW("ScreenshotPathClip.Window", null);
+        if (legacy != 0) PostMessageW(legacy, WM_COMMAND, ID_EXIT, 0);
 
         _s = Settings.Load();
         if (autostart && _s.OnWindowsStartup != StartupState.Remember)

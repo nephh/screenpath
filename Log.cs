@@ -1,8 +1,8 @@
 using System.Diagnostics;
 
-namespace ScreenshotPathClip;
+namespace ScreenPath;
 
-/// <summary>Optional diagnostic log, enabled with --log. Writes to %APPDATA%\ScreenshotPathClip\log.txt.</summary>
+/// <summary>Optional diagnostic log, enabled with --log. Writes to %APPDATA%\ScreenPath\log.txt.</summary>
 internal static class Log
 {
     public static bool Enabled;

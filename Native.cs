@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace ScreenshotPathClip;
+namespace ScreenPath;
 
 /// <summary>Minimal Win32 surface. Everything is blittable so it works under NativeAOT.</summary>
 internal static unsafe partial class Native
@@ -174,6 +174,7 @@ internal static unsafe partial class Native
     [StructLayout(LayoutKind.Sequential)]
     public struct RECT { public int Left, Top, Right, Bottom; }
 
+    [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)] public static partial nint FindWindowW(string? className, string? windowName);
     [LibraryImport("user32.dll")] public static partial short GetKeyState(int vk);
     [LibraryImport("user32.dll")] public static partial nint SendMessageW(nint hwnd, uint msg, nint wParam, nint lParam);
     [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)] public static partial int SetWindowTextW(nint hwnd, string text);

@@ -6,11 +6,11 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <RootNamespace>ScreenshotPathClip</RootNamespace>
-    <AssemblyName>ScreenshotPathClip</AssemblyName>
+    <RootNamespace>ScreenPath</RootNamespace>
+    <AssemblyName>ScreenPath</AssemblyName>
     <Version>1.0.0</Version>
-    <Product>Screenshot Path Clip</Product>
-    <AssemblyTitle>Screenshot Path Clip</AssemblyTitle>
+    <Product>ScreenPath</Product>
+    <AssemblyTitle>ScreenPath</AssemblyTitle>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Description>Copies the file path of Win+Shift+S screenshots instead of the image</Description>
     <ApplicationManifest>app.manifest</ApplicationManifest>

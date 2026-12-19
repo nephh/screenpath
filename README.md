@@ -1,4 +1,4 @@
-# Screenshot Path Clip
+# ScreenPath
 
 A tiny Windows tray app: when you take a screenshot with **Win+Shift+S** (or Print Screen), the clipboard gets the
 **path of the saved file** instead of the image. Toggle it off and screenshots paste as images like normal.
@@ -16,24 +16,24 @@ Paste the path into Claude Code and it attaches the screenshot as an image:
 **Scoop**
 
 ```powershell
-scoop bucket add screenshot-path-clip https://github.com/nephh/screenshot-path-clip
-scoop install screenshot-path-clip
+scoop bucket add screenpath https://github.com/nephh/screenpath
+scoop install screenpath
 ```
 
-Then open **Screenshot Path Clip** from the Start menu.
+Then open **ScreenPath** from the Start menu.
 
 **winget** (once the package is approved)
 
 ```powershell
-winget install nephh.ScreenshotPathClip
+winget install nephh.ScreenPath
 ```
 
-Then press Win+R and run `ScreenshotPathClip` (winget installs portable apps without a Start menu entry). Turn on
+Then press Win+R and run `ScreenPath` (winget installs portable apps without a Start menu entry). Turn on
 *Start with Windows* from the tray menu so you never have to launch it by hand again.
 
 **Direct download**
 
-Grab **ScreenshotPathClip.exe** from the [latest release](https://github.com/nephh/screenshot-path-clip/releases/latest)
+Grab **ScreenPath.exe** from the [latest release](https://github.com/nephh/screenpath/releases/latest)
 and run it. It's a single ~2 MB file: no installer, no .NET runtime needed. Windows 10/11, x64.
 
 > Windows SmartScreen may say "Windows protected your PC" because the exe isn't code-signed yet.
@@ -41,7 +41,7 @@ and run it. It's a single ~2 MB file: no installer, no .NET runtime needed. Wind
 
 ## Use
 
-Run `dist\ScreenshotPathClip.exe`. An icon appears in the system tray (bottom right; it may be under the `^` overflow
+Run `dist\ScreenPath.exe`. An icon appears in the system tray (bottom right; it may be under the `^` overflow
 arrow; drag it onto the taskbar to keep it visible).
 
 - **Left-click the icon**: turn on/off. Blue = on (paths), gray = off (images).
@@ -55,7 +55,7 @@ arrow; drag it onto the taskbar to keep it visible).
   - *When Windows starts*: **Start with Windows** on/off, plus what state to begin in at sign-in:
     **turned on**, **turned off**, or **as I left it** (default). Remembered in settings. Only applies when Windows
     launches it; starting it by hand keeps whatever state it was last in.
-  - *Edit settings file...*: `%APPDATA%\ScreenshotPathClip\settings.ini`, reloaded automatically on save
+  - *Edit settings file...*: `%APPDATA%\ScreenPath\settings.ini`, reloaded automatically on save
     (hotkey, extra folders to watch, etc.).
 
 **Requirement:** Snipping Tool's *Automatically save screenshots* setting must be on (it is by default). The app
@@ -75,7 +75,7 @@ idle, ~3 MB private memory.
 Needs the .NET 10 SDK and the Visual Studio C++ build tools (for the NativeAOT linker).
 
 ```powershell
-.\build.ps1      # -> dist\ScreenshotPathClip.exe (single native exe, no runtime needed)
+.\build.ps1      # -> dist\ScreenPath.exe (single native exe, no runtime needed)
 ```
 
 ### Releasing
@@ -89,5 +89,5 @@ git tag v1.0.1; git push origin v1.0.1
 
 ## Troubleshooting
 
-Run with `--log` to write a diagnostic log to `%APPDATA%\ScreenshotPathClip\log.txt` (shows each clipboard change,
+Run with `--log` to write a diagnostic log to `%APPDATA%\ScreenPath\log.txt` (shows each clipboard change,
 which app owned it, each new file, and match timings).

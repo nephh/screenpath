@@ -1,4 +1,4 @@
-namespace ScreenshotPathClip;
+namespace ScreenPath;
 
 /// <summary>
 /// Draws the tray icon procedurally (no image assets): a rounded square with snip "crop corners"

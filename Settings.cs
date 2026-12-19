@@ -1,13 +1,13 @@
 using Microsoft.Win32;
 
-namespace ScreenshotPathClip;
+namespace ScreenPath;
 
 internal enum ClipMode { PathOnly, PathAndImage }
 
 /// <summary>What on/off state to begin in when launched by Windows at sign-in.</summary>
 internal enum StartupState { Remember, On, Off }
 
-/// <summary>Plain key=value settings in %APPDATA%\ScreenshotPathClip\settings.ini.</summary>
+/// <summary>Plain key=value settings in %APPDATA%\ScreenPath\settings.ini.</summary>
 internal sealed class Settings
 {
     public bool Enabled = true;
@@ -22,14 +22,31 @@ internal sealed class Settings
     public string ExtraFolders = "";
 
     public static readonly string Dir = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ScreenshotPathClip");
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ScreenPath");
     public static readonly string FilePath = Path.Combine(Dir, "settings.ini");
 
     /// <summary>True when no settings file existed at startup (first launch).</summary>
     public static bool FirstRun;
 
+    /// <summary>Settings folder used before the app was renamed to ScreenPath (v1.0.0).</summary>
+    static readonly string LegacyFilePath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ScreenshotPathClip", "settings.ini");
+
     public static Settings Load()
     {
+        if (!File.Exists(FilePath) && File.Exists(LegacyFilePath))
+        {
+            try
+            {
+                Directory.CreateDirectory(Dir);
+                File.Copy(LegacyFilePath, FilePath);
+                var migrated = TryLoad() ?? new Settings();
+                migrated.Save(); // rewrite with the new header/comments
+                Log.Write("migrated settings from " + LegacyFilePath);
+                return migrated;
+            }
+            catch (Exception e) { Log.Write("settings migration failed: " + e.Message); }
+        }
         if (!File.Exists(FilePath))
         {
             FirstRun = true;
@@ -85,7 +102,7 @@ internal sealed class Settings
             Directory.CreateDirectory(Dir);
             File.WriteAllText(FilePath,
 $"""
-# Screenshot Path Clip settings. Changes here are picked up automatically.
+# ScreenPath settings. Changes here are picked up automatically.
 enabled={(Enabled ? "true" : "false")}
 # path      = clipboard gets only the file path (text)
 # path+image = clipboard gets the path as text AND keeps the image
@@ -116,7 +133,7 @@ extra_folders={ExtraFolders}
 
     // ---- Start with Windows (HKCU Run key) ----
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    const string RunValue = "ScreenshotPathClip";
+    const string RunValue = "ScreenPath";
     public const string AutostartArg = "--autostart";
     static string RunCommand => $"\"{Environment.ProcessPath}\" {AutostartArg}";
 
@@ -127,7 +144,16 @@ extra_folders={ExtraFolders}
         try
         {
             using var k = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
-            if (k?.GetValue(RunValue) is string current && current != RunCommand) k.SetValue(RunValue, RunCommand);
+            if (k == null) return;
+            // Before the rename the entry was called "ScreenshotPathClip": carry it over to the new name.
+            const string LegacyRunValue = "ScreenshotPathClip";
+            if (k.GetValue(LegacyRunValue) is string)
+            {
+                k.DeleteValue(LegacyRunValue, false);
+                k.SetValue(RunValue, RunCommand);
+                Log.Write("migrated start-with-Windows entry");
+            }
+            if (k.GetValue(RunValue) is string current && current != RunCommand) k.SetValue(RunValue, RunCommand);
         }
         catch (Exception e) { Log.Write("startup entry refresh failed: " + e.Message); }
     }

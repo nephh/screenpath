@@ -29,8 +29,8 @@ jobs:
       - name: Checksum
         shell: pwsh
         run: |
-          $hash = (Get-FileHash dist/ScreenshotPathClip.exe -Algorithm SHA256).Hash.ToLower()
-          "$hash  ScreenshotPathClip.exe" | Set-Content dist/ScreenshotPathClip.exe.sha256 -NoNewline
+          $hash = (Get-FileHash dist/ScreenPath.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  ScreenPath.exe" | Set-Content dist/ScreenPath.exe.sha256 -NoNewline
           $hash
 
       - name: Publish release
@@ -40,13 +40,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $notes = @"
-          Download **ScreenshotPathClip.exe** below and run it. No install or .NET runtime needed. It appears in the system tray.
+          Download **ScreenPath.exe** below and run it. No install or .NET runtime needed. It appears in the system tray.
 
           Requires Windows 10/11 with Snipping Tool's *Automatically save screenshots* setting on (the default).
 
           Windows SmartScreen may warn that the app is from an unknown publisher, because the exe isn't code-signed. Click **More info → Run anyway**.
           "@
-          gh release create "${{ github.ref_name }}" dist/ScreenshotPathClip.exe dist/ScreenshotPathClip.exe.sha256 `
+          gh release create "${{ github.ref_name }}" dist/ScreenPath.exe dist/ScreenPath.exe.sha256 `
             --title "${{ github.ref_name }}" --notes $notes
 
       - name: Update Scoop manifest
@@ -55,13 +55,13 @@ jobs:
         run: |
           $tag = "${{ github.ref_name }}"
           $version = $tag.TrimStart('v')
-          $hash = (Get-FileHash dist/ScreenshotPathClip.exe -Algorithm SHA256).Hash.ToLower()
+          $hash = (Get-FileHash dist/ScreenPath.exe -Algorithm SHA256).Hash.ToLower()
           git fetch origin main
           git checkout -B main origin/main
-          $path = 'bucket/screenshot-path-clip.json'
+          $path = 'bucket/screenpath.json'
           $m = Get-Content $path -Raw | ConvertFrom-Json
           $m.version = $version
-          $m.architecture.'64bit'.url = "https://github.com/${{ github.repository }}/releases/download/$tag/ScreenshotPathClip.exe"
+          $m.architecture.'64bit'.url = "https://github.com/${{ github.repository }}/releases/download/$tag/ScreenPath.exe"
           $m.architecture.'64bit'.hash = $hash
           ($m | ConvertTo-Json -Depth 10) + "`n" | Set-Content $path -NoNewline
           git config user.name 'github-actions[bot]'
@@ -81,6 +81,6 @@ jobs:
           if (-not $env:WINGET_TOKEN) { 'WINGET_TOKEN not set; skipping winget submission.'; exit 0 }
           $tag = "${{ github.ref_name }}"
           Invoke-WebRequest https://aka.ms/wingetcreate/latest -OutFile wingetcreate.exe
-          ./wingetcreate.exe update nephh.ScreenshotPathClip --version $tag.TrimStart('v') `
-            --urls "https://github.com/${{ github.repository }}/releases/download/$tag/ScreenshotPathClip.exe" `
+          ./wingetcreate.exe update nephh.ScreenPath --version $tag.TrimStart('v') `
+            --urls "https://github.com/${{ github.repository }}/releases/download/$tag/ScreenPath.exe" `
             --submit --token $env:WINGET_TOKEN

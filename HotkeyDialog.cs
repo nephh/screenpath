@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using static ScreenshotPathClip.Native;
+using static ScreenPath.Native;
 
-namespace ScreenshotPathClip;
+namespace ScreenPath;
 
 /// <summary>
 /// Small "press the shortcut you want" window. Esc cancels, Backspace/Delete means no hotkey.
@@ -10,7 +10,7 @@ namespace ScreenshotPathClip;
 /// </summary>
 internal static unsafe class HotkeyDialog
 {
-    const string ClassName = "ScreenshotPathClip.HotkeyDialog";
+    const string ClassName = "ScreenPath.HotkeyDialog";
     const string Prompt = "Press the keys you want to use as the on/off shortcut.";
     const string Hint = "Esc = cancel     Backspace = no hotkey";
     const int TestHotkeyId = 99;
