@@ -5,6 +5,12 @@ A tiny Windows tray app: when you take a screenshot with **Win+Shift+S** (or Pri
 
 Handy for pasting screenshots into terminals, AI coding tools, chat, docs, or anything that wants a file path.
 
+![Snip with Win+Shift+S, press Ctrl+V in a terminal, and the screenshot's file path is pasted](docs/demo-terminal.gif)
+
+Paste the path into Claude Code and it attaches the screenshot as an image:
+
+![Snip an error, paste the path into Claude Code, and Claude reads the screenshot](docs/demo-claude.gif)
+
 ## Install
 
 **Scoop**
