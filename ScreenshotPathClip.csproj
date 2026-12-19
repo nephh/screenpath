@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>ScreenshotPathClip</RootNamespace>
+    <AssemblyName>ScreenshotPathClip</AssemblyName>
+    <Version>1.0.0</Version>
+    <Product>Screenshot Path Clip</Product>
+    <AssemblyTitle>Screenshot Path Clip</AssemblyTitle>
+    <Description>Copies the file path of Win+Shift+S screenshots instead of the image</Description>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon Condition="Exists('app.ico')">app.ico</ApplicationIcon>
+
+    <!-- Native, self-contained single .exe -->
+    <PublishAot>true</PublishAot>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <OptimizationPreference>Size</OptimizationPreference>
+    <StackTraceSupport>false</StackTraceSupport>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+</Project>
