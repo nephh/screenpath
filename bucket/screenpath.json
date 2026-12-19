@@ -1,12 +1,12 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Tray app: Win+Shift+S screenshots copy as file paths instead of images. Toggle on/off from the tray.",
   "homepage": "https://github.com/nephh/screenpath",
   "license": "MIT",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/nephh/screenpath/releases/download/v1.0.0/ScreenPath.exe",
-      "hash": "3557b6bf4958a9b59da0bad90f36dd8487ff7a21a25ab10db267e1a97b6b2ae7"
+      "url": "https://github.com/nephh/screenpath/releases/download/v1.1.0/ScreenPath.exe",
+      "hash": "6de7f67ce2f45791bc832c2726481f966648c80a540f209cfd80e69414bb62c0"
     }
   },
   "shortcuts": [
