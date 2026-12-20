@@ -41,7 +41,7 @@ and run it. It's a single ~2 MB file: no installer, no .NET runtime needed. Wind
 
 ## Use
 
-Run `dist\ScreenPath.exe`. An icon appears in the system tray (bottom right; it may be under the `^` overflow
+Start ScreenPath. An icon appears in the system tray (bottom right; it may be under the `^` overflow
 arrow; drag it onto the taskbar to keep it visible).
 
 - **Left-click the icon**: turn on/off. Blue = on (paths), gray = off (images).
@@ -98,3 +98,11 @@ idle, ~3 MB private memory.
 
 Run with `--log` to write a diagnostic log to `%APPDATA%\ScreenPath\log.txt` (shows each clipboard change,
 which app owned it, each new file, and match timings).
+
+## Build from source
+
+Needs the .NET 10 SDK and the Visual Studio C++ build tools (for the NativeAOT linker).
+
+```powershell
+.\build.ps1      # -> dist\ScreenPath.exe (single native exe, no runtime needed)
+```
