@@ -50,7 +50,9 @@ arrow; drag it onto the taskbar to keep it visible).
 - **Right-click** for options:
   - *Clipboard gets*: **Path only**, or **Path + keep the image** (text apps like terminals/editors paste the path,
     image apps like Paint/Discord paste the image; note some apps prefer the image when both are present).
-  - *Path format*: wrap in quotes, forward slashes (`C:/Users/...`).
+  - *Path format*: **Windows** (`C:\Users\...`), **forward slashes** (`C:/Users/...`), or **WSL**
+    (`/mnt/c/Users/...`) for pasting into a WSL terminal, plus *Wrap in quotes*. WSL paths are single-quoted
+    automatically when they contain spaces. See [Using it with WSL](#using-it-with-wsl).
   - *Copy last screenshot's path*: works even while turned off.
   - *When Windows starts*: **Start with Windows** on/off, plus what state to begin in at sign-in:
     **turned on**, **turned off**, or **as I left it** (default). Remembered in settings. Only applies when Windows
@@ -60,6 +62,28 @@ arrow; drag it onto the taskbar to keep it visible).
 
 **Requirement:** Snipping Tool's *Automatically save screenshots* setting must be on (it is by default). The app
 doesn't save anything itself; it points at the file Snipping Tool saves to your Screenshots folder.
+
+### Using it with WSL
+
+If your terminal runs WSL (Ubuntu, etc.), Linux programs can't open `C:\...` paths. Right-click the tray icon ->
+*Path format* -> **WSL**, and screenshots paste as Linux paths instead:
+
+```
+'/mnt/c/Users/you/Pictures/Screenshots/Screenshot 2026-12-20 101530.png'
+```
+
+This works with Claude Code running inside WSL too: paste the path and it attaches the screenshot.
+
+**Changed where WSL mounts your drives?** WSL puts the C: drive at `/mnt/c` unless the `root` option under
+`[automount]` in `/etc/wsl.conf` says otherwise. If yours is different, tell ScreenPath:
+
+1. In WSL, run `grep -A3 automount /etc/wsl.conf` to see your setting. For example, `root = /` puts the C: drive at
+   `/c`, and `root = /win/` puts it at `/win/c`. No output means the default, `/mnt`, so there's nothing to change.
+2. Right-click the tray icon -> *Edit settings file...* and set `wsl_mount_root` to the same value:
+   ```ini
+   wsl_mount_root=/
+   ```
+3. Save. ScreenPath picks up the change right away, and the menu shows the new path (for example *WSL (/c/...)*).
 
 ## How it works
 

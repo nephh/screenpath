@@ -7,13 +7,18 @@ internal enum ClipMode { PathOnly, PathAndImage }
 /// <summary>What on/off state to begin in when launched by Windows at sign-in.</summary>
 internal enum StartupState { Remember, On, Off }
 
+/// <summary>How the path is written: C:\..., C:/..., or as WSL sees it (/mnt/c/...).</summary>
+internal enum PathStyle { Windows, ForwardSlashes, Wsl }
+
 /// <summary>Plain key=value settings in %APPDATA%\ScreenPath\settings.ini.</summary>
 internal sealed class Settings
 {
     public bool Enabled = true;
     public ClipMode Mode = ClipMode.PathOnly;
     public bool Quote = false;
-    public bool ForwardSlashes = false;
+    public PathStyle Style = PathStyle.Windows;
+    /// <summary>Where WSL mounts Windows drives (the automount root in /etc/wsl.conf). Default /mnt.</summary>
+    public string WslMountRoot = "/mnt";
     /// <summary>Global on/off hotkey. Empty (the default) = none, so we never grab anyone's existing shortcut.</summary>
     public string Hotkey = "";
     public bool NotifyOnHotkey = true;
@@ -61,6 +66,7 @@ internal sealed class Settings
     public static Settings? TryLoad()
     {
         var s = new Settings();
+        bool sawStyle = false, legacySlashes = false;
         try
         {
             foreach (var raw in File.ReadAllLines(FilePath))
@@ -76,7 +82,17 @@ internal sealed class Settings
                     case "enabled": s.Enabled = ParseBool(val, s.Enabled); break;
                     case "mode": s.Mode = val.Equals("path+image", StringComparison.OrdinalIgnoreCase) ? ClipMode.PathAndImage : ClipMode.PathOnly; break;
                     case "quote": s.Quote = ParseBool(val, s.Quote); break;
-                    case "forward_slashes": s.ForwardSlashes = ParseBool(val, s.ForwardSlashes); break;
+                    case "path_style":
+                        sawStyle = true;
+                        s.Style = val.ToLowerInvariant() switch
+                        {
+                            "forward" or "forward_slashes" => PathStyle.ForwardSlashes,
+                            "wsl" => PathStyle.Wsl,
+                            _ => PathStyle.Windows,
+                        };
+                        break;
+                    case "forward_slashes": legacySlashes = ParseBool(val, false); break; // before 1.2.0
+                    case "wsl_mount_root": s.WslMountRoot = val.Length == 0 ? "/mnt" : val; break;
                     case "hotkey": s.Hotkey = val; break;
                     case "notify_on_hotkey": s.NotifyOnHotkey = ParseBool(val, s.NotifyOnHotkey); break;
                     case "on_windows_startup":
@@ -92,6 +108,7 @@ internal sealed class Settings
             }
         }
         catch (Exception e) { Log.Write("settings load failed: " + e.Message); return null; }
+        if (!sawStyle && legacySlashes) s.Style = PathStyle.ForwardSlashes;
         return s;
     }
 
@@ -107,8 +124,12 @@ enabled={(Enabled ? "true" : "false")}
 # path      = clipboard gets only the file path (text)
 # path+image = clipboard gets the path as text AND keeps the image
 mode={(Mode == ClipMode.PathAndImage ? "path+image" : "path")}
+# Wrap the path in quotes. In wsl style paths use single quotes, and are quoted anyway if they contain spaces.
 quote={(Quote ? "true" : "false")}
-forward_slashes={(ForwardSlashes ? "true" : "false")}
+# windows = C:\Users\...   forward = C:/Users/...   wsl = /mnt/c/Users/... (for WSL terminals)
+path_style={Style switch { PathStyle.ForwardSlashes => "forward", PathStyle.Wsl => "wsl", _ => "windows" }}
+# Where WSL mounts Windows drives (only used by the wsl style). Change it if you set root= in /etc/wsl.conf.
+wsl_mount_root={WslMountRoot}
 # Global on/off hotkey, e.g. Ctrl+Alt+P, Win+Shift+P, Ctrl+Alt+F9. Empty = no hotkey (default).
 # Easiest to set from the tray menu: "Set toggle hotkey...".
 hotkey={Hotkey}

@@ -24,7 +24,7 @@ internal static unsafe class App
     // Menu command ids (also accepted via WM_COMMAND so the app can be scripted/tested)
     const int ID_TOGGLE = 100, ID_COPY_LAST = 101, ID_OPEN_FOLDER = 102;
     const int ID_MODE_PATH = 110, ID_MODE_BOTH = 111;
-    const int ID_QUOTE = 120, ID_SLASHES = 121;
+    const int ID_QUOTE = 120, ID_STYLE_WINDOWS = 121, ID_STYLE_FORWARD = 122, ID_STYLE_WSL = 123;
     const int ID_STARTUP = 130, ID_BOOT_ON = 131, ID_BOOT_OFF = 132, ID_BOOT_REMEMBER = 133, ID_SETTINGS = 140, ID_SET_HOTKEY = 150, ID_CLEAR_HOTKEY = 151, ID_EXIT = 199;
 
     static nint _hwnd;
@@ -228,11 +228,38 @@ internal static unsafe class App
         Log.Write($"match (file {(gap >= 0 ? "+" : "")}{gap}ms vs image) -> {(ok ? "clipboard replaced" : "FAILED to write clipboard")}");
     }
 
-    static string FormatPath(string path)
+    internal static string FormatPath(string path) => FormatPath(path, _s.Style, _s.Quote, _s.WslMountRoot);
+
+    internal static string FormatPath(string path, PathStyle style, bool quote, string wslMountRoot)
     {
-        if (_s.ForwardSlashes) path = path.Replace('\\', '/');
-        if (_s.Quote) path = $"\"{path}\"";
+        if (style == PathStyle.Wsl)
+        {
+            path = ToWslPath(path, wslMountRoot);
+            // Single quotes: nothing inside is special to bash/zsh except ' itself, written as '\''
+            bool needsQuotes = quote || path.AsSpan().IndexOfAny(" '\"$`\\!&;|<>()*?[]{}#~") >= 0;
+            return needsQuotes ? "'" + path.Replace("'", "'\\''") + "'" : path;
+        }
+        if (style == PathStyle.ForwardSlashes) path = path.Replace('\\', '/');
+        if (quote) path = $"\"{path}\"";
         return path;
+    }
+
+    /// <summary>C:\Users\me\a.png -> /mnt/c/Users/me/a.png. \\wsl$\Distro\home\a.png -> /home/a.png.
+    /// Other network paths have no WSL equivalent, so they just get forward slashes.</summary>
+    static string ToWslPath(string path, string mountRoot)
+    {
+        if (path.Length >= 2 && char.IsAsciiLetter(path[0]) && path[1] == ':')
+        {
+            string root = mountRoot.TrimEnd('/');
+            return $"{root}/{char.ToLowerInvariant(path[0])}{path[2..].Replace('\\', '/')}";
+        }
+        foreach (var prefix in new[] { @"\\wsl$\", @"\\wsl.localhost\" })
+        {
+            if (!path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) continue;
+            int slash = path.IndexOf('\\', prefix.Length); // end of the distro name
+            return slash < 0 ? "/" : path[slash..].Replace('\\', '/');
+        }
+        return path.Replace('\\', '/');
     }
 
     // ------------------------------------------------------------------ clipboard
@@ -425,7 +452,7 @@ internal static unsafe class App
         if (hotkeyChanged && !HotkeyDialog.IsOpen) RegisterToggleHotkey();
         if (foldersChanged) { _folders = ResolveFolders(null); StartWatchers(); }
         UpdateTrayIcon();
-        Log.Write($"settings reloaded; enabled={_s.Enabled} mode={_s.Mode} quote={_s.Quote} slashes={_s.ForwardSlashes}");
+        Log.Write($"settings reloaded; enabled={_s.Enabled} mode={_s.Mode} quote={_s.Quote} style={_s.Style}");
     }
 
     static void RegisterToggleHotkey()
@@ -507,8 +534,11 @@ internal static unsafe class App
         AppendMenuW(menu, MF_POPUP, (nuint)mode, "Clipboard gets");
 
         nint fmt = CreatePopupMenu();
+        AppendMenuW(fmt, MF_STRING | (_s.Style == PathStyle.Windows ? MF_CHECKED : 0), ID_STYLE_WINDOWS, "Windows (C:\\...)");
+        AppendMenuW(fmt, MF_STRING | (_s.Style == PathStyle.ForwardSlashes ? MF_CHECKED : 0), ID_STYLE_FORWARD, "Forward slashes (C:/...)");
+        AppendMenuW(fmt, MF_STRING | (_s.Style == PathStyle.Wsl ? MF_CHECKED : 0), ID_STYLE_WSL, $"WSL ({_s.WslMountRoot.TrimEnd('/')}/c/...)");
+        AppendMenuW(fmt, MF_SEPARATOR, 0, null);
         AppendMenuW(fmt, MF_STRING | (_s.Quote ? MF_CHECKED : 0), ID_QUOTE, "Wrap in quotes");
-        AppendMenuW(fmt, MF_STRING | (_s.ForwardSlashes ? MF_CHECKED : 0), ID_SLASHES, "Forward slashes (C:/...)");
         AppendMenuW(menu, MF_POPUP, (nuint)fmt, "Path format");
 
         AppendMenuW(menu, MF_STRING, ID_SET_HOTKEY, _s.Hotkey.Length == 0 ? "Set toggle hotkey..." : $"Change toggle hotkey ({_s.Hotkey})...");
@@ -549,7 +579,9 @@ internal static unsafe class App
             case ID_MODE_PATH: _s.Mode = ClipMode.PathOnly; _s.Save(); break;
             case ID_MODE_BOTH: _s.Mode = ClipMode.PathAndImage; _s.Save(); break;
             case ID_QUOTE: _s.Quote = !_s.Quote; _s.Save(); break;
-            case ID_SLASHES: _s.ForwardSlashes = !_s.ForwardSlashes; _s.Save(); break;
+            case ID_STYLE_WINDOWS: _s.Style = PathStyle.Windows; _s.Save(); break;
+            case ID_STYLE_FORWARD: _s.Style = PathStyle.ForwardSlashes; _s.Save(); break;
+            case ID_STYLE_WSL: _s.Style = PathStyle.Wsl; _s.Save(); break;
             case ID_STARTUP:
                 try { Settings.StartupEnabled = !Settings.StartupEnabled; }
                 catch (Exception e) { Log.Write("startup toggle failed: " + e.Message); }
