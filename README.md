@@ -70,23 +70,6 @@ within 3 seconds of each other (in either order), it replaces the clipboard cont
 from anywhere else have no matching new file, so they're left alone. Everything is event-driven: zero CPU while
 idle, ~3 MB private memory.
 
-## Build
-
-Needs the .NET 10 SDK and the Visual Studio C++ build tools (for the NativeAOT linker).
-
-```powershell
-.\build.ps1      # -> dist\ScreenPath.exe (single native exe, no runtime needed)
-```
-
-### Releasing
-
-Push a version tag (the tag sets the exe's version). GitHub Actions builds the exe, publishes a release, updates
-the Scoop manifest in `bucket/`, and (if the `WINGET_TOKEN` secret is set) submits the new version to winget:
-
-```powershell
-git tag v1.0.1; git push origin v1.0.1
-```
-
 ## Troubleshooting
 
 Run with `--log` to write a diagnostic log to `%APPDATA%\ScreenPath\log.txt` (shows each clipboard change,
